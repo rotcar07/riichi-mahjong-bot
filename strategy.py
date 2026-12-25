@@ -589,11 +589,13 @@ class Rules:
         calibrated=True,
         revised=None,
         placement=None,
+        tactics=False,
     ):
         self.composite = composite
         self.calibrated = calibrated
         # Explicit True/False also support reproducing the original V8/V7 games.
         self.revised = calibrated and bool(revised)
+        self.tactics = calibrated and tactics
         self.placement = calibrated and (
             revised is not False if placement is None else placement
         )
@@ -751,6 +753,7 @@ class Rules:
                 weights,
                 mode,
                 revised=self.revised,
+                tactics=self.tactics,
             )
         probs = (
             close_choices(rows, mode, locked)

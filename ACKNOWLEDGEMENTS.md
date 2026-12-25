@@ -22,6 +22,8 @@
 
 ## 何切题和牌理
 
+副露押引实验参考麻雀数理研究会关于[打点推断](https://note.com/mahjong_math/n/n6263fa3581a5)、[面对副露的押引](https://note.com/mahjong_math/n/n75bb4d021397)与[手出信息](https://note.com/mahjong_math/n/n387095259fcb)的公开讨论。程序中的启用条件、系数和跟打折扣均为本项目试验值。
+
 - 感谢 G・ウザク著、福地誠编、三才ブックス出版的[《麻雀 定石「何切る」301選》](https://www.sansaibooks.co.jp/item/book/2411/)，以及 [kobalab 的可复现实验](https://github.com/kobalab/majiang-ai/blob/e75a9720a12b84c03e6c61c3960c1844b8982eb4/dev/select_dapai.js)。[benchmark.py](benchmark.py) 按需读取固定版本的测试数据并校验摘要。书籍正文、题库缓存和生成的题页均未随仓库分发。
 - 感谢 Daina Chiba 的 [Riichi Book 1](https://github.com/dainachiba/RiichiBooks)、[日本プロ麻雀連盟](https://www.ma-jan.or.jp/)的公开讲座、[ネマタ](https://mj-news.net/column/nemata-quiz/20201010150998)的何切分析和[麻雀数理研究会](https://note.com/mahjong_math)的统计研究。相关例子用于检验搭子选择、鸣牌权、押引与见逃。渋川難波的读牌方法通过公开读书笔记参考。逐项来源和实现限制见 [README 牌理资料](README.md#牌理资料与实现取舍)。
 - 感谢 [NAGA 团队公开的更新说明](https://naga.dmv.nico/htmls/naga_ananta_ouroboros_v1_1_update.html)和 [honvl 对 LuckyJ 等公开对局的第三方研究](https://github.com/honvl/LuckyJ/blob/main/analysis/model-patterns-2026-06-30.md)。两者用于提出待检验的假设，未将其写作本项目实际对手或评测成绩。

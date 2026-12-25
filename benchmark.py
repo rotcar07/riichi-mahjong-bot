@@ -94,10 +94,10 @@ def answer_label(code):
     )
 
 
-def evaluate(question):
+def evaluate(question, *, tactics=False):
     key, text, round_wind, wind, turn, indicator, answer = question
     o = situation(text, round_wind, wind, turn, indicator)
-    a, d = Rules(temperature=0).choose(o)
+    a, d = Rules(temperature=0, tactics=tactics).choose(o)
     if a.action_type == A.RIICHI:
         pick = d["rows"][d["chosen"]]["tile"]
     elif a.action_type == A.DISCARD:
@@ -138,13 +138,13 @@ def evaluate(question):
     }
 
 
-def run(part, name):
+def run(part, name, *, tactics=False):
     data = questions()
     if part == "dev":
         data = data[:200]
     if part == "test":
         data = data[200:]
-    results = [evaluate(q) for q in data]
+    results = [evaluate(q, tactics=tactics) for q in data]
     (DIR / f"{name}-{part}.json").write_text(
         json.dumps(results, ensure_ascii=False), encoding="utf8"
     )
@@ -184,6 +184,8 @@ def run(part, name):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--part", choices=["dev", "test", "all"], default="all")
-    parser.add_argument("--name", default="current")
+    parser.add_argument("--name")
+    parser.add_argument("--tactics", action="store_true")
     args = parser.parse_args()
-    run(args.part, args.name)
+    name = args.name or ("tactical" if args.tactics else "current")
+    run(args.part, name, tactics=args.tactics)

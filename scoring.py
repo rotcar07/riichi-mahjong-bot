@@ -2,7 +2,9 @@
 
 from extensions import phase
 from finish import conditions
+from improvement import apply_improvements, upgrade_reason
 from judgement import YAO, hand_plan, signals
+from open_pressure import PASS_CREDIT, apply_pressure
 from position import position
 from rule_weights import POINTS
 
@@ -27,6 +29,7 @@ READ_KEYS = frozenset(
         "序盘多手出后生张",
         "摸切立直下生牌",
         "手切立直后字牌",
+        PASS_CREDIT,
     }
 )
 
@@ -160,7 +163,9 @@ def evidence(x, k):
     return ""
 
 
-def calibrate(table, reads, remaining, rows, weights, mode, *, revised=True):
+def calibrate(
+    table, reads, remaining, rows, weights, mode, *, revised=True, tactics=False
+):
     if table.base_sh < 0 or len(rows) < 2:
         return weights
     x = position(table, reads, remaining)
@@ -236,6 +241,10 @@ def calibrate(table, reads, remaining, rows, weights, mode, *, revised=True):
                 by_name["包牌风险"] = -r["control"]["cost"] * (1 - base[3])
             adjusted.append(by_name)
         terms.append(adjusted)
+    if tactics and not ready and not special:
+        pressure = apply_pressure(x, rows, terms)
+        if which == "middle" and not pressure:
+            apply_improvements(x, rows, terms)
     for r, term in zip(rows, terms):
         r["parts"] = [round(sum(axis.values()), 2) for axis in term]
         r["score"] = round(sum(r["parts"]), 2)
@@ -404,6 +413,10 @@ def explain_choice(row, rows, mode):
         text += row["read"]
     if mode == "弃和" or main == 3:
         text += f"单打估计失点{row['loss']}，另一方案{alt['loss']}。"
+    if row.get("upgrade", {}).get("points"):
+        text += upgrade_reason(row)
+    if alt.get("pressure_notes") and row is rows[0]:
+        text += f"若打{alt['tile']}，" + alt["pressure_notes"][0]
     risk = alt.get("control")
     if risk and risk["cost"] > (row.get("control") or {}).get("cost", 0):
         text += "若打" + alt["tile"] + "，" + risk["note"]

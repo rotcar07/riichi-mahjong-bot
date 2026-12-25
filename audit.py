@@ -38,6 +38,7 @@ def replay(game, policy=None, verify=False):
             calibrated=game.get("calibrated", False),
             revised=game.get("revised", False),
             placement=game.get("placement", game.get("revised", False)),
+            tactics=game.get("tactics", False),
         )
     )
     decisions = {s["index"]: s for s in game["steps"]}

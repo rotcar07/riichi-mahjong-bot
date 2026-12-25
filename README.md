@@ -72,6 +72,22 @@ paired.py 以半庄为单位配对，两个版本只有本家扣牌开关不同�
 
 需要官方校对时运行 `tenhou_log.py runs/sampled/1031.json`，仅在本地生成匿名天凤 JSON。到 [Mortal 官网](https://mjai.ekyu.moe/) 使用 Custom log、对应起始座位、4.1b 和 Advanced options 里的 Rating。保存报告 JSON 后可用 `mortal_review.py runs/sampled/1031.json --report runs/sampled/mortal1031.report --out runs/official` 对齐。导出文件含整桌模拟牌谱，去掉了决策理由、账号和本地标识。程序不会自行上传。
 
+## 可选实验 · 二向听改良与副露押引
+
+用 `arena.py --tactics` 开启两条附加规则。一次 32 对半庄的实战没有显示优势，默认保持原版。下方命令的两个目录使用相同的牌山和座位，不能与 V8 的 `--review-offsets` 合用。
+
+```powershell
+.venv\Scripts\python.exe arena.py --opponent mortal --seed 62001 --games 32 --jobs 4 --out runs/check-base
+.venv\Scripts\python.exe arena.py --opponent mortal --seed 62001 --games 32 --jobs 4 --tactics --out runs/check-trial
+.venv\Scripts\python.exe benchmark.py --tactics
+.venv\Scripts\python.exe viewer.py runs/check-trial --html runs/check-trial/replay.html
+```
+
+- [二向听改良](improvement.py)只在早中巡、威胁较小、候选接近时触发。假设下一巡摸到一张不直接进张的牌，枚举再切一张后仍为二向听的最大受入。剔除耗尽的牌，按未见枚数加权，与原首选比较，牌形最多加 7.5 分。回放会给出具体摸切例，枚数只代表牌形改良的机会。
+- [副露押引](open_pressure.py)在自己尚未听牌、无人立直时，结合对方明示役牌、宝牌、亲子、手出后的通牌与本家打点调整防守。双风刻子计两番，宝牌不能单独确立役。跟打只减轻这一项的风险，换牌后重算。
+
+何切实验页默认输出到 `runs/bench/tactical.html`。已有同名官网 4.1b 评级报告的对局可用 `official_compare.py --current --out 对比.json 场次1.json 场次2.json` 做同局面比较。实战与固定局面的差别见[实验记录](RESULTS.md)。
+
 ## 默认选择概率
 
 实战只运行显式规则、向听和牌形枚举、加权求和及最后一步抽样。[rule_weights.py](rule_weights.py) 中的数值有一部分是利用存档中本地 S42 的选择离线拟合的，采用带正则的条件逻辑回归，没有隐藏层。对局不读取复盘答案，也不把他家的暗牌、摸到的牌或牌山送入评分。候选详情分别列出每条规则对牌效、牌形、打点、防守的实际贡献。负分表示在该局面下各项贡献之和为负，选牌看候选间的差值，分数不能直接当成概率。

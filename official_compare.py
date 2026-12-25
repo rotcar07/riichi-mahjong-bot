@@ -8,6 +8,7 @@ import argparse
 import json
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 from mjai import Player
@@ -16,7 +17,7 @@ from mortal_review import import_report, label
 from strategy import Rules
 
 
-def compare(path):
+def compare(path, *, current=False):
     game = json.loads(path.read_bytes())
     report = json.loads(path.with_suffix(".report").read_bytes())
     if not (report.get("show_rating") and report["review"]["model_tag"] == "4.1b"):
@@ -25,7 +26,11 @@ def compare(path):
     seat = game["seat"]
     agents = [Player(seat), Player(seat)]
     for i, p in enumerate(agents):
-        p.bot = Rules(temperature=0, revised=bool(i))
+        p.bot = (
+            Rules(temperature=0, tactics=bool(i))
+            if current
+            else Rules(temperature=0, revised=bool(i))
+        )
     rows = []
     cursor = 0
     steps = {s["index"]: s for s in game["steps"]}
@@ -80,13 +85,13 @@ def compare(path):
     return rows, game["rating"]["total"] - len(rows)
 
 
-def compare_many(paths, jobs):
+def compare_many(paths, jobs, *, current=False):
     seen = set()
     out = []
     stats = Counter()
     skipped = duplicates = 0
     with ProcessPoolExecutor(max_workers=jobs) as pool:
-        for items, miss in pool.map(compare, paths):
+        for items, miss in pool.map(partial(compare, current=current), paths):
             skipped += miss
             for item in items:
                 key = (
@@ -132,8 +137,13 @@ if __name__ == "__main__":
     parser.add_argument("games", nargs="+", type=Path)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--current",
+        action="store_true",
+        help="Compare release baseline and tactical rules on identical input",
+    )
     args = parser.parse_args()
     if args.out.resolve() in {x.resolve() for x in args.games}:
         parser.error("use a separate output path")
-    results = compare_many(args.games, args.jobs)
+    results = compare_many(args.games, args.jobs, current=args.current)
     args.out.write_text(json.dumps(results, ensure_ascii=False), encoding="utf8")

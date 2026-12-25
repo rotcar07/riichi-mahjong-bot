@@ -522,6 +522,13 @@ function scoringPanel(s,r,name,metrics,inspecting){
 }
 function routeNotes(r){
  const lines=[];
+ if(r.upgrade){
+  const u=r.upgrade;
+  lines.push('<details class="improvement"><summary>二向听改良 · '+u.copies+' 枚 · '+signedScore(u.points)+' 分</summary><p class="note">'+(u.example||'没有增加受入的改良摸牌。')+'按全部未见牌计算，平均增量 '+u.gain.toFixed(2)+' 枚，原首选打'+u.against+'为 '+u.reference.toFixed(2)+' 枚。已计入直接进张的牌不重复计算。只比较受入，不保证改良后一定有役或安全。</p></details>');
+ }
+ if(r.pressure_notes?.length){
+  lines.push('<details class="exposure"><summary>副露押引 · 明示番数</summary>'+r.pressure_notes.map(n=>'<p class="note">'+n+'</p>').join('')+'<p class="note">仅为防守分的附加值。宝牌不能单独构成役，手出或再次鸣牌后重新判断。</p></details>');
+ }
  if(r.paths && Object.keys(r.paths).length>1){
   const labels=Object.entries(r.paths).map(([k,v])=>k+' '+(v?v+' 向听':'听牌')).join('　');
   lines.push('<div class="note"><b>手役比较</b>　'+labels+'</div><div class="note">按目标牌种计算结构距离，不保证有役、未见牌仍在山中或该路线一定能和。</div>');

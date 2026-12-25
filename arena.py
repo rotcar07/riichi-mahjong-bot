@@ -66,6 +66,7 @@ def play(
     live=True,
     composite=True,
     revised=False,
+    tactics=False,
 ):
     start = time.monotonic()
     folder = Path(folder)
@@ -86,6 +87,7 @@ def play(
         "calibrated": True,
         "revised": revised,
         "placement": True,
+        "tactics": tactics,
         "composite": composite,
         "temperature": temperature,
         "steps": [],
@@ -104,6 +106,7 @@ def play(
                         composite=composite,
                         revised=revised,
                         placement=True,
+                        tactics=tactics,
                     )
                 )
             elif opponent == "mortal":
@@ -164,8 +167,15 @@ def main():
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--temperature", type=float, default=None)
     parser.add_argument("--no-review", action="store_true")
-    parser.add_argument(
-        "--review-offsets", action="store_true",
+    policy = parser.add_mutually_exclusive_group()
+    policy.add_argument(
+        "--tactics",
+        action="store_true",
+        help="Test two-shanten improvements and exposed hand value (off by default)",
+    )
+    policy.add_argument(
+        "--review-offsets",
+        action="store_true",
         help="Use the experimental V8 discard offsets (off by default)",
     )
     parser.add_argument(
@@ -192,6 +202,7 @@ def main():
                 not args.no_review,
                 not args.no_control,
                 revised=args.review_offsets,
+                tactics=args.tactics,
             )
             for i in range(args.games)
         ]
