@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雀理 · 复盘研究室</title>
+<style>/*STYLE*/
+.tiles{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:13px}.highlight{background:#103e37;color:#fffcef}.highlight .muted,.highlight .eyebrow{color:#c0dfd3}.highlight a{color:#ffe19a}
+.card .score{margin:10px 0 8px}#chart{width:100%;display:block;margin:12px auto 0}#chart a:hover circle,#chart a:focus circle{fill:#be3a13;stroke:#943616;r:6px}
+.cross{display:grid;grid-template-columns:1.7fr 1fr;align-items:center;gap:30px}.case{background:#f4f7f0;border:1px solid #e1ebe1;padding:16px;border-radius:12px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.case a{margin-top:auto}.case p{line-height:1.86}.cell{display:flex;align-items:center;gap:9px}.cell span{background:#cde6d8;display:block;height:8px;border-radius:4px}.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.groups a{border:1px solid var(--line);color:var(--ink);border-radius:10px;display:block;text-decoration:none;padding:12px}.groups a:hover{border-color:#157863}.groups .ok{background:#e3f3e6;border-color:#97bda4}.places{font-size:21px;letter-spacing:.2em;font-weight:600}#search{width:104px}.entry{color:var(--muted);font-size:13px}.numbers{font-weight:700;font-size:21px}.heading{margin-bottom:12px}#ledger td a{white-space:nowrap}#pager input{width:66px}.sub{border-left:3px solid #d8aa58;padding-left:13px}.bad{color:#a63d32}#choices{max-height:177px;overflow-y:auto}.dot{width:9px;height:9px;display:inline-block;vertical-align:1px;border-radius:50%;background:#048160;margin-right:5px}.gray{background:#9cadac}.line{background:#c37c23;border-radius:0;height:2px;vertical-align:4px;width:12px}#chartSlot{overflow:auto}#chartSlot svg{min-width:620px}
+@media(max-width:820px){.tiles,.cross{grid-template-columns:1fr 1fr;gap:10px}.tiles>div:first-child,.cross>div:first-child,.cross>div:last-child{grid-column:1/-1}.groups{grid-template-columns:repeat(2,1fr)}.places{font-size:18px}.tiles>div{padding:13px}.tiles .score{font-size:31px}.tiles .highlight .score{font-size:44px}.groups a{padding:8px}#ledger table{font-size:13px}.card .eyebrow{letter-spacing:.04em}}
+</style>
+<header><div><div class="mark"><i>中</i>雀理 <span class="eyebrow hide-mobile">复盘研究室</span></div>
+<nav><a href="web/index.html" id="newest">新一轮官网复盘</a><a href="#official">官网对照</a><a href="#cases">逐打理由</a><a href="#matches">逐场回放</a><a href="drills/index.html">专项练习</a></nav></div></header>
+<main>
+<section class="flow"><div class="spread"><h1>规则 BOT 打得怎么样？</h1><span class="muted">四人南 · 规则 V7 · 默认小概率选牌</span></div>
+<div class="tiles" id="cards"></div>
+<div class="box cross"><div>
+<div class="spread"><h2>100 场配对 · 本地 S42 评分</h2><div class="items small"><span><i class="dot gray"></i>原版</span><span><i class="dot"></i>V7</span><span><i class="dot line"></i>93%</span></div></div>
+<div id="chartSlot"></div><p class="muted">横轴按牌山编号排序，纵线连接同牌山、同座位的两次实战。点圆点打开该场。</p>
+</div><div id="conclusion" class="flow"></div></div></section>
+<section class="box flow" id="official"><div class="spread"><h2>同一手牌，两套 Mortal 怎么看</h2><a href="official/replay.html">离线看官方复盘 ↗</a></div>
+<p>主实验在开打前选定首场和备用末场。两场均上传完整匿名牌谱，选择 4.1b balanced 并打开 Show rating。开发版另列。</p>
+<div class="wide"><table><thead><tr><th>样本</th><th>本地 S42</th><th>本地首选</th><th>官网 4.1b</th><th>官网首选</th><th>复盘</th><th>匿名牌谱</th></tr></thead><tbody id="offRows"></tbody></table></div>
+<p id="gap" class="sub"></p>
+<details class="flow"><summary>展开首尾两场中两套评分差距最大的动作</summary>
+<p class="muted">两个模型分别在各自合法动作集合内将最高 Q 计 1，最低计 0。这里列出同一个实战动作的两套归一化分数，可点进回放看双方候选。原始 Q 值不跨模型相减。</p>
+<div class="wide"><table><thead><tr><th>牌局</th><th>实战</th><th>S42 首选</th><th>实战得分</th><th>官网首选</th><th>实战得分</th></tr></thead><tbody id="gapRows"></tbody></table></div>
+<a href="official/aligned.json">下载 270 个可比动作</a></details>
+<p class="muted"><a href="https://mjai.ekyu.moe/zh-cn.html">官方说明</a>指出 Rating 受网络版本影响，网页保存期限为 15 天。离线回放和匿名 JSON 可长期保存。<a href="../official-comparison/replay.html">回看 31001、31037 和 1031 旧版 A/B</a></p>
+</section>
+<section class="box flow" id="cases"><div class="spread"><h2>从一手牌看规则取舍</h2><div class="items"><button id="caseBack" aria-label="上一组实例">←</button><span class="muted" id="pageInfo"></span><button id="caseNext" aria-label="下一组实例">→</button></div></div>
+<p id="read"></p><div class="items" id="choices"></div><div class="grid" id="pair"></div>
+<p class="muted">“改对”和“改错”均以 S42 首选为参照，只在同一局面去掉手出、摸切相关的显式得分项，原有河、手牌、巡目与其余分项不变。示例只选实际按首选打的手，先展示对 S42 的局面。回放中点候选可看牌效、牌形、打点和防守，并展开分项。所有模拟桌只按本家可见信息打牌。</p>
+</section>
+<section class="box flow"><div class="spread"><h2>实战结果与评分分开看</h2><a href="paired-stats.json">配对统计</a></div>
+<div class="wide"><table><thead><tr><th>三家对手</th><th>半庄</th><th>均顺</th><th>一 / 二 / 三 / 四</th><th>平均终局点</th><th>和牌率</th><th>放铳率</th><th>副露率</th><th>立直率</th><th>本地 Rating</th></tr></thead><tbody id="statRows"></tbody></table></div>
+<p id="ranks"></p><details class="flow"><summary>评分公式、按动作分类和核验范围</summary>
+<p>每次有多个可选动作时用实战动作的 Q 相对最差、最好动作归一化，命中首选直接记 1。先将一个半庄各步分数平均后平方，再对每个半庄等权平均。立直判断与宣言牌分开评分。局数分母包含流局，双响按一次放铳局计。终局点为素点。</p>
+<div class="wide"><table><thead><tr><th>动作</th><th>原版首选</th><th>V7 首选</th><th>原版平均损失</th><th>V7 平均损失</th></tr></thead><tbody id="cats"></tbody></table></div>
+<p id="audit" class="muted"></p><div class="items"><a href="plan.json">事先约定</a><a href="frozen.json">冻结记录</a><a href="verify-primary.json">逐场核验</a><a href="summary.json">总表 JSON</a></div>
+</details></section>
+<section class="box flow" id="blocks"><div class="spread"><h2>Miai C · 每五场算一组</h2><span id="success" class="pill"></span></div>
+<p>每组按连续编号，至少两次一位或至少三次二位即达标。点击每组可从第一场开始看。</p><div class="groups" id="groups"></div></section>
+<section class="grid"><div class="box flow"><div class="spread"><h2>首巡专项 · 1,800 题</h2><a class="btn primary" href="drills/index.html">开始练习 →</a></div>
+<div class="wide"><table><thead><tr><th>每类 300 题</th><th>旧版</th><th>V7</th><th>强做</th></tr></thead><tbody id="drills"></tbody></table></div><p class="muted">随机生成的定向练习，只统计与 S42 首选吻合的题数。九种及十种幺九题中 V7 均选择流局。十一种时继续，实战中这类局面十分少见。</p></div>
+<div class="box flow"><div class="spread"><h2>何切 301</h2><a class="btn primary" href="../bench/evolve7.html">先答再看 →</a></div>
+<div class="score">195 <small>/ 301 首选</small></div><p>原版首选 175 题，V7 增加 20 题。前三命中从 279 题增加到 284 题。这套题反复用来检查改动，单独看作回归题库。</p><hr><h3>接下来值得看哪一手</h3>
+<p><a href="../official-comparison/replay.html#6-17">1031 东一一本场</a>，打 1 万保留 34 万两面，双东重叠后仍可碰出两番。再看<a href="../official-comparison/replay.html#1-41"> 31001 的 A 版</a>与<a href="../official-comparison/replay.html#2-41"> B 版</a>，比较自风和扣住别家双东的代价。</p>
+<p class="muted">这些是之前的实战记录。各场回放保留对局当时的规则理由。</p>
+</div></section>
+<section class="box flow" id="matches"><div class="spread"><h2>逐场回放</h2><a href="games.csv" download>下载 CSV ↓</a></div>
+<div class="spread"><div class="items">
+<select id="series" aria-label="实验组"><option value="v7">V7 对 S42</option><option value="v0">原版对 S42</option><option value="miai">V7 对 Miai C</option></select>
+<select id="filter" aria-label="按顺位或评分筛选"><option value="all">所有结果</option><option value="1">一位</option><option value="2">二位</option><option value="3">三位</option><option value="4">四位</option><option value="pass">Rating ≥ 93%</option><option value="miss">Rating &lt; 93%</option><option value="drop">顺位变差</option><option value="improve">顺位改善</option></select>
+<input id="search" type="search" inputmode="numeric" placeholder="编号" aria-label="搜索编号"></div>
+<div class="items" id="pager"><button id="pPrev">上一页</button><span id="pLabel"></span><button id="pNext">下一页</button></div></div>
+<div class="wide"><table><thead><tr><th>点击回放</th><th>起始座位</th><th>顺位</th><th>终局点</th><th>S42 Rating</th><th>S42 首选</th><th>同种子对照</th><th>天凤 JSON</th></tr></thead><tbody id="ledger"></tbody></table></div>
+<p class="muted">JSON 仅含匿名模拟桌整场牌谱，官网复盘请按起始座位选择，东、南、西、北分别为 0、1、2、3。回放会隐藏对手配牌和摸牌。用 ← → 看逐动作，↑ ↓ 跳决策。</p></section>
+</main><footer>四人南 · 雀魂规则预设 · 纯规则决策。离线复盘由本机生成，打开本页不会上传牌谱。</footer>
+<script>
+const D=/*DATA*/null;
+const $=s=>document.getElementById(s),pct=x=>(100*x).toFixed(2)+'%', nice=x=>x.toLocaleString('en-US'), f=x=>x.toFixed(2), pp=x=>(x>0?'+':'')+f(x*100),a=D.stats.v0,b=D.stats.v7,z=D.paired,m=D.stats.miai;
+
+const card=(title,value,note,hi='')=>'<div class="card box '+hi+'"><div class="eyebrow">'+title+'</div><div class="score">'+value+'</div><p class="muted">'+note+'</p></div>';
+$('cards').innerHTML=card('本地 S42 · 100 场平均 Rating',pct(b.avg),'原版 '+pct(a.avg)+'　｜　'+pp(b.avg-a.avg)+' 个百分点','highlight')+card('官网 4.1b · 首尾两场',pct(D.official[0].web.value),'<a href="#official">首场 45101 · 末场 '+pct(D.official[1].web.value)+'</a>')+card('对三家 S42 · 平均顺位',f(b.rank),'原版 '+f(a.rank)+'　｜　四位 '+a.places[3]+' → '+b.places[3]);
+const px=i=>49+6.18*i, py=r=>12+(1-r)*880;
+let svg='<svg id="chart" viewBox="0 0 680 207" role="group" aria-label="100 场配对评分散点图">';
+for(let t of [1,.95,.93,.9,.85,.8]){
+ svg+='<line x1="43" x2="672" y1="'+py(t)+'" y2="'+py(t)+'" stroke="'+(t===.93?'#bc761e':'#d6e0d9')+'" stroke-dasharray="'+(t===.93?'4 2':'')+'"/><text x="0" y="'+(py(t)+4)+'" font-size="11" fill="#476861">'+Math.round(100*t)+'%</text>';
+}
+const games=D.games.v7;
+for(let i=0;i<games.length;i++){
+ const v=games[i],u=D.games.v0[i];svg+='<line x1="'+px(i)+'" x2="'+px(i)+'" y1="'+py(v.rating.value)+'" y2="'+py(u.rating.value)+'" stroke="#cbdad2"/>';
+ if(i%20===0||i===99)svg+='<text x="'+(px(i)-16)+'" y="204" font-size="11" fill="#476861">'+v.seed+'</text>';
+}
+for(const k of ['v0','v7'])D.games[k].forEach((g,i)=>{let title=g.seed+' · '+(k==='v0'?'原版':'V7')+' · '+pct(g.rating.value)+' · 第'+g.rank+'位';svg+='<a href="'+g.url+'" aria-label="'+title+'"><circle r="2.9" cx="'+px(i)+'" cy="'+py(g.rating.value)+'" fill="'+(k==='v0'?'#9cadac':'#048160')+'"><title>'+title+'</title></circle></a>'});
+$('chartSlot').innerHTML=svg+'</svg>';
+$('conclusion').innerHTML='<h3>'+b.pass93+' 场达到 93%，'+z.higher+' 场高于原版</h3><p>均值的 95% 区间为 <b>'+z.mean.map(pct).join('～')+'</b>。与原版配对的平均提升区间为 '+z.rating.map(pp).join('～')+' 个百分点。</p><p class="muted">本地复盘模型也用来校准过规则。新牌山可以检验同一模型下的表现，跨版本表现还要看官网复盘。</p><a class="btn primary" href="#matches">选一场看回放 →</a>';
+const rate=r=>r.matches+' / '+r.total;
+$('offRows').innerHTML=D.official.map((e,i)=>'<tr><td>'+(i<2?'V7 · ':'开发版 · ')+e.tag.split('-')[1]+'</td><td>'+pct(e.local.value)+'</td><td>'+rate(e.local)+'</td><td class="numbers">'+pct(e.web.value)+'</td><td>'+rate(e.web)+'</td><td><a href="'+e.url+'">本机</a> · <a href="'+e.link+'">官网</a></td><td><a href="'+e.log+'" download>下载 '+e.seat+' 家</a></td></tr>').join('');
+const u=D.gap.summary['全部'],c=D.gap.summary['舍牌'];
+$('gap').textContent='首尾两场能对齐 '+u.n+' 个动作，两套首选有 '+(u.n-u.same)+' 处分歧，舍牌占 '+(c.n-c.same)+' 处。在 45200，对手荣和前本家有一次过牌，官网未给分，本地多记录了这一步。';
+$('gapRows').innerHTML=D.gap.rows.slice(0,12).map(v=>'<tr><td>'+v.seed+' · '+v.when+'</td><td>'+v.action+'</td><td><a href="'+v.local+'">'+v.s42.name+'</a></td><td>'+f(1-v.s42.loss)+'</td><td><a href="'+v.url+'">'+v.web.name+'</a></td><td>'+f(1-v.web.loss)+'</td></tr>').join('');
+let r=b.counts;
+$('read').textContent='在 '+nice(r.candidates)+' 次整手比较中，手出、摸切的得分项使 '+r.flip+' 次首选发生变化。其中 '+r.measured+' 次能分别找到两个动作的 Q 值，'+r.better+' 次提高，'+r.worse+' 次降低。首选命中从 '+r.original_hits+' 变为 '+r.new_hits+' 次。';
+let kind='正反对照',start=0;
+const kinds=[kind,'读牌改对','读牌改错','双风一鸣','役牌后付','五对子','染手取舍','二度受','九种九牌','国士成形','小概率选牌','分歧练习','读牌分歧','小和截断'].filter((k,i)=>!i||D.cases[k]);
+$('choices').innerHTML=kinds.map(k=>'<button class="tag" data-kind="'+k+'">'+k+'</button>').join('');
+function renderCase(){
+ const duo=kind===kinds[0], n=duo?Math.min(D.cases['读牌改对'].length,D.cases['读牌改错'].length):Math.ceil(D.cases[kind].length/2);
+ start=(start+n)%n;
+ const list=duo?['读牌改对','读牌改错'].map(k=>D.cases[k][start]):D.cases[kind].slice(2*start,2*start+2);
+ $('pageInfo').textContent=(start+1)+' / '+n;
+ $('caseBack').disabled=$('caseNext').disabled=n<2;
+ $('choices').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));
+ $('pair').innerHTML=list.map(e=>'<div class="case"><div class="items"><span class="pill '+(e.kind.includes('错')?'warm':'')+'">'+e.kind+'</span><span class="entry">'+e.seed+' · '+e.when+'</span></div><h3>'+(e.alt?'去掉线索打'+e.alt+' → ':'')+e.action+'</h3><p>'+e.text+'</p><a href="'+e.url+'">打开这一步 · '+(e.series==='miai'?'对 Miai':'对 S42')+' ↗</a></div>').join('');
+}
+$('choices').onclick=e=>{if(e.target.dataset.kind){kind=e.target.dataset.kind;start=0;renderCase()}};
+$('caseBack').onclick=()=>{start--;renderCase()};$('caseNext').onclick=()=>{start++;renderCase()};renderCase();
+
+const names={v7:'V7 对 S42',v0:'原版对 S42',miai:'V7 对 Miai C'};
+$('statRows').innerHTML=Object.entries(D.stats).map(([k,o])=>'<tr><td>'+names[k]+'</td><td>'+o.games+'</td><td>'+o.rank+'</td><td>'+o.places.join(' / ')+'</td><td>'+nice(o.points)+'</td>'+[o.win_rate,o.deal_rate,o.open_rate,o.reach_rate,o.avg].map(v=>'<td>'+pct(v)+'</td>').join('')+'</tr>').join('');
+$('ranks').textContent='在相同的 100 组起牌中，V7 有 '+z.place_counts[0]+' 场顺位改善、'+z.place_counts[1]+' 场不变、'+z.place_counts[2]+' 场下降。均顺差的 95% 区间为 '+z.place.map(f).join('～')+'，包括零。和牌率少了 '+f(100*(a.win_rate-b.win_rate))+' 个百分点，副露和立直也更少，值得检查是否过于保守。';
+$('cats').innerHTML=Object.entries(b.categories).map(([k,v])=>{const prev=a.categories[k];return '<tr><td>'+k+'</td><td>'+prev[1]+' / '+prev[0]+'</td><td>'+v[1]+' / '+v[0]+'</td><td>'+pct(prev[2]/prev[0])+'</td><td>'+pct(v[2]/v[0])+'</td></tr>'}).join('');
+$('audit').textContent='配对核验共 '+nice(D.checks.primary.decisions)+' 次决策和 '+nice(D.checks.primary.discards)+' 次实际舍牌。使用实验开始时的本地复盘器重新评分，按起始座位分层，成对重采样 10,000 次。平均损失为 1 减去每步归一化分数。两版合计略过 '+(a.skipped+b.skipped)+' 次。实战中的他家鸣牌会改变摸牌顺序，两版后续局面可能不同。';
+if(m){
+$('success').textContent=D.groups.filter(g=>g.goal).length+' / '+D.groups.length+' 组达标';
+$('groups').innerHTML=D.groups.map((g,i)=>'<a href="'+D.games.miai[i*5].url+'" class="'+(g.goal?'ok':'')+'"><small>'+g.start+' – '+(g.start+4)+'</small><div class="places">'+g.ranks.join(' ')+'</div><div class="small">'+(g.goal?'达标':'未达标')+' · 回放 ↗</div></a>').join('')
+}else $('blocks').hidden=true;
+$('drills').innerHTML=Object.entries(D.drill.groups).map(([k,g],i)=>'<tr><td><a href="drills/index.html#'+(1+300*i)+'">'+['四对子','五对子','染手','九种幺九','十种幺九','十一种幺九'][i]+'</a></td><td>'+D.drill.base[k].hits+'</td><td><b>'+g.hits+'</b></td><td>'+g.forcedHits+'</td></tr>').join('');
+let pg=0;
+const diff=(k,g)=>k==='miai'?null:D.games[k==='v7'?'v0':'v7'][g.seed-45101];
+function matches(){
+ const k=$('series').value,filter=$('filter').value,search=$('search').value.trim();
+ const list=D.games[k].filter(g=>{if(!String(g.seed).includes(search))return false;const e=diff(k,g);return filter==='all'||filter===String(g.rank)||(filter==='pass'&&g.rating.value>=.93)||(filter==='miss'&&g.rating.value<.93)||(filter==='drop'&&e&&g.rank>e.rank)||(filter==='improve'&&e&&g.rank<e.rank)});
+ const total=Math.ceil(list.length/10);pg=Math.max(0,Math.min(pg,total-1));
+ $('pLabel').textContent=list.length+' 场 · '+(total?pg+1:0)+' / '+total;
+ $('pPrev').disabled=pg===0;$('pNext').disabled=pg+1>=total;
+ $('ledger').innerHTML=list.slice(10*pg,10*pg+10).map(g=>{const e=diff(k,g);return '<tr><td><a href="'+g.url+'"><b>'+g.seed+' ↗</b></a></td><td>'+'东南西北'[g.seat]+' · '+g.seat+'</td><td>第 '+g.rank+' 位</td><td>'+nice(g.score)+'</td><td class="'+(g.rating.value>=.93?'plus':'')+'">'+pct(g.rating.value)+'</td><td>'+rate(g.rating)+'</td><td>'+(e?'<a href="'+e.url+'">'+(k==='v7'?'原版':'V7')+' · '+e.rank+'位 · '+pct(e.rating.value)+'</a>':'—')+'</td><td><a download href="'+g.log+'">下载 ↓</a></td></tr>'}).join('')||'<tr><td colspan="8">没有符合条件的对局</td></tr>';
+}
+$('series').onchange=()=>{for(let o of $('filter').options)if(['drop','improve'].includes(o.value))o.disabled=$('series').value==='miai';$('filter').value='all';$('search').value='';pg=0;matches()};
+$('filter').onchange=$('search').oninput=()=>{pg=0;matches()};$('pPrev').onclick=()=>{pg--;matches()};$('pNext').onclick=()=>{pg++;matches()};matches();
+</script></html>

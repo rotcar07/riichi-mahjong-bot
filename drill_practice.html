@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雀理 · 首巡专项道场</title>
+<style>/*STYLE*/
+#mat{background:linear-gradient(135deg,#11463e,#075949);color:#f8f7e6;border-radius:15px;padding:24px clamp(8px,2.2vw,28px) 26px}
+#mat .eyebrow{color:#bed9c9}
+#mat .spread{margin:0 7px 18px}
+.tile{display:inline-flex;position:relative;width:100%;aspect-ratio:3/4;background:linear-gradient(110deg,#fff,#f9f6ed);border-radius:9%;box-shadow:0 3px 0 #a8b7a9,0 6px 0 #50766a,0 7px 4px #073e34;overflow:hidden}.tile svg{height:100%;width:100%}
+#indicator{width:39px;display:flex;line-height:0}
+#hand{display:grid;grid-template-columns:repeat(13,1fr) .27fr 1fr;align-items:center;gap:clamp(2px,.27vw,5px);margin:36px auto 29px;max-width:1020px}
+#hand button{display:flex;border:none;background:none;padding:0;position:relative;transition:transform .11s}
+#hand .taken{grid-column:15}#hand button:hover,#hand button.chosen{transform:translateY(-10%)}#hand button.chosen .tile{outline:3px solid #f7c555}#hand button.best .tile{outline:3px solid #7ef5b3}
+#hand button.best.chosen .tile{outline:3px solid #7ef5b3;box-shadow:0 0 0 5px #ffe2a3}
+#hand em{position:absolute;top:calc(100% + 10px);color:#c8e0ce;font:12px/1 sans-serif;white-space:nowrap}
+#mat #abort{color:white;border-color:#99c0b1;background:#ffffff14}#mat #abort.chosen{background:#f7d48e;color:#152f26}#mat #abort.best{outline:2px solid #78e3b3}
+#message{color:#dfefe5;font-size:14px;margin:12px 6px 0}#mat h2{font-size:22px}
+.feedback{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px} .feedback div{padding:10px 14px;border-radius:9px;background:#f2f5ed}
+.feedback strong{font-size:20px;display:block}#quiz p{line-height:1.9}#jump{width:76px}#controls button{padding:6px 12px}#groups button{font-size:14px}#progress{height:4px;overflow:hidden;border-radius:3px;background:#dce3dd;margin-top:13px}#progress i{display:block;background:#128568;height:100%}
+@media(max-width:680px){#hand{grid-template-columns:repeat(7,1fr);gap:14px 4px;max-width:440px;margin-top:19px}#hand .taken{grid-column:7;transform:translateX(5%)}#mat{padding:17px 12px}#mat .spread{margin:0 0 6px}#mat h2{font-size:18px}#message{margin:16px 0 0;font-size:13px}#indicator{width:30px}#controls{justify-content:space-between}.feedback{grid-template-columns:1fr 1fr}#groups button{font-size:13px;padding:7px 8px}.feedback strong{font-size:18px}#hand em{font-size:10px}#controls .items{gap:5px}#controls button{padding:7px 9px}}
+</style>
+<body>
+<!--ART-->
+<header><div><div class="mark"><i>中</i>雀理 <span class="eyebrow">首巡专项</span></div><nav><a href="../index.html">返回实验报告</a><a href="../../bench/evolve7.html">何切 301</a></nav></div></header>
+<main>
+<section class="flow">
+<div class="spread"><h1>第一巡，你会打什么？</h1><div class="muted" id="total"></div></div>
+<div id="groups" class="items"></div>
+<div class="spread"><div class="items"><label for="filter">选题</label>
+<select id="filter"><option value="all">全部题目</option><option value="diff">BOT 与 S42 分歧</option><option value="forced">强做与自由选择不同</option><option value="flip">新旧版不同</option><option value="abort">流局判断分歧</option></select></div>
+<div class="items"><span id="count" class="muted"></span><label for="jump">题号</label><input id="jump" type="number" min="1" inputmode="numeric"></div></div>
+<div id="progress"><i></i></div>
+</section>
+<section id="mat">
+<div class="spread"><div><div class="eyebrow">东一局　零本场　亲家　各家 25,000</div><h2 id="task"></h2></div><div class="items"><span>宝牌指示</span><span id="indicator"></span></div></div>
+<div id="hand"></div>
+<div class="spread" id="controls"><div class="items"><button id="abort">九种九牌</button><button id="show">看答案</button></div><div class="items"><button id="prev">← 上一题</button><button id="next">下一题 →</button></div></div>
+<p id="message" aria-live="polite"></p>
+</section>
+<section class="box flow" id="quiz" hidden aria-live="polite"></section>
+<section class="box flow"><h2>题组成绩</h2><div class="wide"><table><thead><tr><th>每组 300 题</th><th>旧版吻合</th><th>新版吻合</th><th>强做吻合</th><th>新版流局</th><th>S42 流局</th></tr></thead><tbody id="records"></tbody></table></div>
+<p class="muted">按合法的 136 枚实体牌抽取，首巡定向筛选，去掉有和牌、杠或立直选项的局面。四对和五对统计有至少两枚的牌种，染手题至少七枚同色数牌、另有一至三枚异色数牌及字牌。九种以上题按幺九种类数条件抽样。题型占比由练习需要决定，不能据此推断正常对局的国士出现率。</p>
+<p class="muted">“强做”在对子题优先降低七对子向听，再比重叠余张，在染手题优先打异色数牌，在九种以上题全部流局。同优先级下沿用新版候选顺序。吻合统计首选与本地 Mortal-S42 相同的题数，不计半庄 Rating。答案是模型偏好，分歧时也可能有多种合理选择。</p>
+</section>
+</main>
+<footer>题号和题型可随网址分享。按 ← → 切题，空格查看或收起答案。牌面来自 FluffyStuff（CC0）。</footer>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id), honors='东南西北白发中';
+const cn=p=>p.length===1?honors['ESWNPFC'.indexOf(p)]:(p.endsWith('r')?'赤':'')+p[0]+'万筒索'['mps'.indexOf(p[1])];
+/*TILE*/
+const names={four:'四对子',five:'五对子',flush:'混一色取舍',kyu9:'九种幺九',kyu10:'十种幺九',kyu11:'十一种幺九'};
+const rows=data.rows.map((q,i)=>({...q,number:i+1}));let mode='four',pool=[],pos=0,pick='',visible=false;
+const filters={all:q=>true,diff:q=>q.choice!==q.preferred,forced:q=>q.choice!==q.forced,flip:q=>q.choice!==q.old,abort:q=>q.draw!==q.teacherDraw};
+$('groups').innerHTML=Object.entries(names).map(([k,v])=>'<button data-group="'+k+'">'+v+'</button>').join('');
+$('total').textContent=rows.length.toLocaleString()+' 题 · 不联网 · 本地 S42 参考';
+$('records').innerHTML=Object.entries(data.groups).map(([k,r])=>'<tr><td><button class="tag" data-group="'+k+'">'+names[k]+'</button></td><td>'+data.base[k].hits+'</td><td><b>'+r.hits+'</b></td><td>'+r.forcedHits+'</td><td>'+r.draw+'</td><td>'+r.teacherDraw+'</td></tr>').join('');
+function load(k,id=0){
+ mode=k;let key=$('filter').value;
+ const all=rows.filter(q=>q.group===k);
+ for(const option of $('filter').options)option.disabled=!all.some(filters[option.value]);
+ if(!all.some(filters[key])){key='all';$('filter').value=key}
+ pool=all.filter(filters[key]);pos=Math.max(0,pool.findIndex(q=>q.number===id));
+ document.querySelectorAll('#groups button').forEach(b=>{b.classList.toggle('active',b.dataset.group===mode);b.setAttribute('aria-pressed',b.dataset.group===mode)});
+ paint()
+}
+function paint(){
+ let q=pool[pos];visible=false;pick='';$('quiz').hidden=true;
+ $('count').textContent=(pos+1)+' / '+pool.length+' 题';
+ $('jump').max=rows.length;$('jump').value=q.number;
+ $('progress').firstElementChild.style.width=(pos+1)/pool.length*100+'%';
+ $('task').textContent=names[mode]+' · 第 '+q.number+' 题';
+ $('indicator').innerHTML=tile(cn(q.marker));
+ $('hand').innerHTML=q.hand.split(' ').filter(t=>t!=='+').map((t,i)=>'<button class="'+(i===13?'taken':'')+'" aria-label="打'+cn(t)+'" data-pick="打'+cn(t)+'">'+tile(cn(t))+(i===13?'<em>摸入</em>':'')+'</button>').join('');
+ $('abort').hidden=!mode.startsWith('kyu');$('abort').className='';$('show').textContent='看答案';
+ $('message').textContent='点一张牌作答。'+(mode.startsWith('kyu')?'也可直接选择九种九牌。':'最后一张是本巡摸牌。');
+ history.replaceState(null,'','#'+q.number)
+}
+function reveal(choice){
+ const q=pool[pos];visible=true;
+ if(choice)pick=choice;
+ $('quiz').hidden=false;$('show').textContent='收起答案';
+ const note=pick?(q.preferred===pick?'你和 S42 的首选相同。':pick===q.choice?'你和规则 BOT 一致，S42 另有选择。':'你和 S42 的选择不同。'):'已显示参考意见。';
+ $('message').textContent=note+' 绿色标出 S42 首选，黄色标出你的选择。';
+ document.querySelectorAll('[data-pick],#abort').forEach(b=>{let a=b.dataset.pick||'九种九牌';b.classList.toggle('best',a===q.preferred);b.classList.toggle('chosen',a===pick)});
+ const panel=[['你的选择',pick||'未作答'],['规则 BOT',q.choice],['Mortal-S42',q.preferred],['强做策略',q.forced]];
+ $('quiz').innerHTML='<div class="feedback">'+panel.map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('')+'</div><div class="spread"><h3>BOT 为什么这么打</h3><span class="muted">起手面子手 '+q.shanten[0]+' 向听 · 七对子 '+q.shanten[1]+' 向听</span></div><p>'+q.reason+'</p><hr><p class="muted">旧版首选 '+q.old+'。新版与 S42 首选的 Q 值差为 '+q.diff.toFixed(3)+'，占该题最高与最低 Q 值差的 '+(100*q.regret).toFixed(2)+'%。这里的 Q 值来自事后复盘。</p>';
+}
+function move(n){pos=(pos+n+pool.length)%pool.length;paint()}
+function jumpTo(id){let q=rows[id-1];if(!q){$('jump').value=pool[pos].number;return}if(!filters[$('filter').value](q))$('filter').value='all';load(q.group,q.number)}
+document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{load(b.dataset.group);if(b.closest('table'))window.scrollTo(0,0)});
+$('hand').onclick=e=>{const b=e.target.closest('button');if(b)reveal(b.dataset.pick)};
+$('abort').onclick=()=>reveal('九种九牌');$('show').onclick=()=>visible?paint():reveal('');
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('filter').onchange=()=>load(mode);$('jump').onchange=e=>jumpTo(+e.target.value);
+$('jump').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+window.onhashchange=()=>jumpTo(Number(location.hash.slice(1)));
+document.onkeydown=e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft')move(-1);else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('show').click()}};
+const initial=Number(location.hash.slice(1));if(rows[initial-1])jumpTo(initial);else load('four');
+</script>
+</body></html>

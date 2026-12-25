@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雀理 · 扣牌对照实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091d20;color:#eaf5ef;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:auto;padding:32px 20px}header{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#91e5cc;border-bottom:1px solid #2f5051;padding-bottom:15px}
+h1{font-size:clamp(24px,4vw,38px);margin:30px 0 4px}h2{font-size:20px;margin:28px 0 9px}p,small{color:#afc9c7}p{margin:5px 0 15px}
+.cards{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px}section{background:#103335;padding:18px;border-radius:12px}strong{display:block;font-size:clamp(21px,3vw,30px);color:#9befcf}
+table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:9px 13px;border-bottom:1px solid #224246;white-space:nowrap}th{color:#afd2ce;background:#123538}td:first-child,th:first-child{text-align:left}tr:hover{background:#113639}
+a{color:#a0ecd7;text-underline-offset:4px}select{color:inherit;background:#153e40;border:1px solid #366361;border-radius:6px;padding:7px 12px}
+.scroll{overflow:auto}.gain td:last-child{color:#91edc1}.loss td:last-child{color:#ffa88c}
+@media(max-width:680px){.cards{grid-template-columns:1fr 1fr}section:last-child{grid-column:1/-1}main{padding:20px 12px}td,th{padding:8px}body{font-size:13px}}
+</style><main>
+<header><b>雀理　/　配对实验</b><span>四人半庄　·　三家 {{opponent}}</span></header>
+<h1>扣牌能改善顺位吗？</h1>
+<p>每个种子打两次。起始座位、牌山种子和抽样设置相同，一次关闭扣牌，一次开启。吃碰会改变后续摸牌顺序。</p>
+<div class="cards"><section>平均顺位差<strong>{{delta}}</strong><small>开启减关闭，负值有利</small></section>
+<section>95% 置信区间<strong>{{interval}}</strong><small>按座位分层，整对重抽 2 万次</small></section>
+<section>{{count}} 对半庄<strong>{{better}} 胜　{{same}} 平　{{worse}} 负</strong><small>按最终顺位比较，{{changed}} 对出现行动分歧</small></section></div>
+<p style="margin-top:14px">{{verdict}}</p>
+<h2>两版表现</h2><div class="scroll"><table><thead><tr><th>指标</th><th>关闭扣牌</th><th>开启扣牌</th></tr></thead><tbody>{{metrics}}</tbody></table></div>
+<p>被鸣率以本家舍牌为分母，其余和牌事件率以局数为分母。大牌按桌面实际支付至少 8,000 点统计，含本场，剔除供托。Rating 为各半庄单独评分的平均值。五战按种子顺序分组，互不重叠，至少两次一位或三次二位为达标。</p>
+<h2>从第一处分歧开始看</h2>
+<p>点任一版本的行动可打开五战回放并定位。动作相同的场次从开局看。 <select aria-label="筛选顺位变化" id="filter"><option value="all">全部半庄</option><option value="gain">开启后顺位更好</option><option value="loss">开启后顺位更差</option><option value="">顺位相同</option></select></p>
+<div class="scroll"><table><thead><tr><th>种子 · 起家</th><th>首处分歧</th><th>关闭扣牌</th><th>开启扣牌</th><th>顺位差</th></tr></thead><tbody id="games">{{pairs}}</tbody></table></div>
+</main><script>
+document.querySelector('#filter').onchange=e=>{for(const row of document.querySelector('#games').rows)row.hidden=e.target.value!=='all'&&row.className!==e.target.value};
+</script></html>

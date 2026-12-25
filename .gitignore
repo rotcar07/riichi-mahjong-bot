@@ -1,0 +1,10 @@
+.venv/
+.miai/
+__pycache__/
+.pytest_cache/
+*.pyc
+runs/
+*.tmp
+.ui/
+.ruff_cache/
+.mortal/
